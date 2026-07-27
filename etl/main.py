@@ -1,36 +1,25 @@
-# from extract import extract_data
-
-
-# def main():
-#     datasets = extract_data()
-
-#     print("=" * 70)
-#     print("RetailSphere - Dataset Summary")
-#     print("=" * 70)
-
-#     for name, df in datasets.items():
-#         print(
-#             f"{name:<22} Rows: {len(df):>8}   Columns: {len(df.columns)}"
-#         )
-
-
-# if __name__ == "__main__":
-#     main()
-
-from extract import extract_data
-from validation import profile_dataset
+from .extract import extract
+from .transform import transform
+from .synthetic import generate_synthetic
+from .validate import validate
+from .load import load_all
 
 
 def main():
 
-    datasets = extract_data()
+    print("\nRetailSphere ETL Started\n")
 
-    print("=" * 80)
-    print("RetailSphere ETL Pipeline")
-    print("=" * 80)
+    data = extract()
 
-    for name, df in datasets.items():
-        profile_dataset(name, df)
+    transformed = transform(data)
+
+    transformed = generate_synthetic(transformed)
+
+    validate(transformed)
+
+    load_all(transformed)
+
+    print("\nRetailSphere ETL Completed Successfully\n")
 
 
 if __name__ == "__main__":
