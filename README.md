@@ -1254,3 +1254,22 @@ The project demonstrates practical skills in:
 - Business Intelligence
 
 RetailSphere provides a complete example of transforming raw transactional data into a structured analytical platform capable of supporting business reporting and decision-making.
+
+                 RetailSphere
+                      │
+          ┌───────────┴───────────┐
+          │                       │
+     GitHub Repository        Amazon S3
+          │                    raw/
+          │                       │
+          ▼                       ▼
+     Python ETL  ─────────► Cloud Storage
+          │
+          ▼
+   PostgreSQL Data Warehouse
+          │
+          ▼
+      Power BI
+          │
+          ▼
+     BI Dashboards
