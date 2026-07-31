@@ -93,8 +93,6 @@ The platform enables analysis of:
 
 # System Architecture
 
-RetailSphere follows a layered data engineering and analytics architecture.
-
     ┌──────────────────────────────────────┐
     │        Olist E-Commerce Data         │
     │            Raw CSV Datasets          │
@@ -103,24 +101,20 @@ RetailSphere follows a layered data engineering and analytics architecture.
                        ▼
     ┌──────────────────────────────────────┐
     │             Amazon S3                │
-    │          Cloud Raw Storage            │
-    │                                      │
-    │    retailsphere-kumud-cloud          │
+    │          Cloud Raw Storage           │
     └──────────────────┬───────────────────┘
                        │
                        │ boto3
                        ▼
     ┌──────────────────────────────────────┐
-    │           Python Extraction          │
-    │                                      │
-    │     extract.py + s3_utils.py         │
+    │          Python Extraction           │
+    │       extract.py + s3_utils.py       │
     └──────────────────┬───────────────────┘
                        │
                        ▼
     ┌──────────────────────────────────────┐
     │        Transformation Layer          │
     │            transform.py              │
-    │                                      │
     │     Cleaning & Feature Creation      │
     └──────────────────┬───────────────────┘
                        │
@@ -128,19 +122,25 @@ RetailSphere follows a layered data engineering and analytics architecture.
     ┌──────────────────────────────────────┐
     │      Synthetic Data Generation       │
     │             synthetic.py             │
-    │                                      │
     │  Warehouses • Inventory • Logistics  │
     └──────────────────┬───────────────────┘
                        │
                        ▼
     ┌──────────────────────────────────────┐
-    │          Data Quality Layer          │
+    │          Data Quality Layer           │
     │             validate.py              │
-    │                                      │
-    │ Null • Duplicate • Consistency       │
-    │             Checks                   │
+    │   Null • Duplicate • Consistency     │
+    │              Checks                  │
     └──────────────────┬───────────────────┘
                        │
+                       ▼
+              ┌─────────────────┐
+              │      LOAD       │
+              │     load.py     │
+              │  Pandas → SQL   │
+              └────────┬────────┘
+                       │
+                       │ SQLAlchemy
                        ▼
     ┌──────────────────────────────────────┐
     │             PostgreSQL               │
@@ -149,7 +149,7 @@ RetailSphere follows a layered data engineering and analytics architecture.
                        │
                        ▼
     ┌──────────────────────────────────────┐
-    │        Analytical Data Warehouse     │
+    │       Analytical Data Warehouse      │
     │                                      │
     │          Dimensional Star Schema     │
     │                                      │
