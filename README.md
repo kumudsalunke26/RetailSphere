@@ -2,13 +2,14 @@
 
 ## End-to-End E-Commerce Data Warehouse & Analytics Platform
 
-RetailSphere is an end-to-end e-commerce data engineering and analytics platform designed to transform raw transactional data into actionable business insights.
+RetailSphere is an end-to-end e-commerce data engineering and analytics platform designed to transform raw transactional data into a structured analytical system and actionable business insights.
 
 The project implements a complete data pipeline that:
 
-- Extracts raw e-commerce data from CSV files
-- Cleans and transforms data using Python
-- Performs data quality validation
+- Stores raw e-commerce datasets in Amazon S3
+- Extracts cloud-hosted data using Python and boto3
+- Cleans and transforms data using Python and Pandas
+- Performs data-quality validation
 - Loads transformed data into PostgreSQL
 - Implements an operational relational database
 - Builds a dimensional star schema for analytical workloads
@@ -18,37 +19,50 @@ The project implements a complete data pipeline that:
 
 ---
 
-## Project Overview
+# Project Overview
 
-RetailSphere simulates a real-world e-commerce data platform.
+RetailSphere simulates a real-world e-commerce data platform using the Brazilian E-Commerce Public Dataset by Olist as its primary source dataset.
 
-The project uses the Brazilian E-Commerce Public Dataset by Olist as the primary source dataset. The raw data contains information about customers, orders, products, sellers, payments, reviews, geolocation, and product categories.
+The raw data contains information about:
 
-The data is processed through a structured Python ETL pipeline:
+- Customers
+- Orders
+- Order Items
+- Payments
+- Products
+- Sellers
+- Reviews
+- Geolocation
+- Product Categories
 
-```text
-Extract
-   ↓
-Transform
-   ↓
-Synthetic Data Generation
-   ↓
-Validate
-   ↓
-Load into PostgreSQL
-   ↓
-Build Star Schema
-   ↓
-Load Fact Table
-   ↓
-Power BI Analytics
-```
+The overall data flow is:
+
+    Raw Olist Data
+          ↓
+      Amazon S3
+          ↓
+    Python + boto3
+          ↓
+        Extract
+          ↓
+       Transform
+          ↓
+    Synthetic Data
+      Generation
+          ↓
+       Validate
+          ↓
+    PostgreSQL
+          ↓
+    Star Schema
+          ↓
+      Power BI
 
 The final platform provides an analytical foundation for exploring business performance across sales, customers, products, suppliers, inventory, warehouses, and logistics.
 
 ---
 
-## Business Problem
+# Business Problem
 
 E-commerce businesses generate large volumes of transactional data across multiple operational systems.
 
@@ -61,7 +75,7 @@ However, raw transactional data is often:
 - Difficult to use for business reporting
 - Prone to duplicate or incomplete records
 
-RetailSphere addresses this problem by creating a complete data engineering and analytics platform that transforms raw e-commerce data into a centralized analytical system.
+RetailSphere addresses this problem by creating a structured data engineering and analytics platform that transforms raw e-commerce data into a centralized analytical system.
 
 The platform enables analysis of:
 
@@ -77,112 +91,134 @@ The platform enables analysis of:
 
 ---
 
-## System Architecture
+# System Architecture
 
 RetailSphere follows a layered data engineering and analytics architecture.
 
-```text
-┌──────────────────────────────┐
-│       Raw CSV Files          │
-│   Brazilian E-Commerce Data  │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│       Extract Layer          │
-│         extract.py           │
-│                              │
-│     Load Raw Source Data     │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│     Transformation Layer     │
-│         transform.py         │
-│                              │
-│    Clean and Transform Data  │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│   Synthetic Data Generation  │
-│         synthetic.py         │
-│                              │
-│ Warehouses, Inventory, etc.  │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│      Validation Layer        │
-│          validate.py         │
-│                              │
-│  Null and Duplicate Checks   │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│          Load Layer           │
-│            load.py            │
-│                              │
-│       Load into PostgreSQL   │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│       PostgreSQL OLTP        │
-│          Database             │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│       Analytical Layer       │
-│        Star Schema           │
-│                              │
-│ Dimensions + Fact Table      │
-└──────────────┬───────────────┘
-               │
-               ▼
-┌──────────────────────────────┐
-│          Power BI            │
-│    Interactive Dashboards    │
-└──────────────────────────────┘
-```
+    ┌──────────────────────────────────────┐
+    │        Olist E-Commerce Data         │
+    │            Raw CSV Datasets          │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │             Amazon S3                │
+    │          Cloud Raw Storage            │
+    │                                      │
+    │    retailsphere-kumud-cloud          │
+    └──────────────────┬───────────────────┘
+                       │
+                       │ boto3
+                       ▼
+    ┌──────────────────────────────────────┐
+    │           Python Extraction          │
+    │                                      │
+    │     extract.py + s3_utils.py         │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │        Transformation Layer          │
+    │            transform.py              │
+    │                                      │
+    │     Cleaning & Feature Creation      │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │      Synthetic Data Generation       │
+    │             synthetic.py             │
+    │                                      │
+    │  Warehouses • Inventory • Logistics  │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │          Data Quality Layer          │
+    │             validate.py              │
+    │                                      │
+    │ Null • Duplicate • Consistency       │
+    │             Checks                   │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │             PostgreSQL               │
+    │          Operational Database        │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │        Analytical Data Warehouse     │
+    │                                      │
+    │          Dimensional Star Schema     │
+    │                                      │
+    │       Dimensions + fact_sales        │
+    └──────────────────┬───────────────────┘
+                       │
+                       ▼
+    ┌──────────────────────────────────────┐
+    │              Power BI                │
+    │        Interactive Dashboards        │
+    └──────────────────────────────────────┘
+
+## Architecture Summary
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Raw Data Storage | Amazon S3 | Cloud-based storage of raw CSV datasets |
+| Extraction | Python + boto3 | Retrieve CSV objects from S3 |
+| Transformation | Python + Pandas | Clean and transform source data |
+| Synthetic Data | Python + Faker | Generate additional operational datasets |
+| Validation | Python | Perform data-quality checks |
+| Operational Database | PostgreSQL | Store relational business data |
+| Data Warehouse | PostgreSQL | Analytical star schema |
+| Visualization | Power BI + DAX | Business intelligence and reporting |
 
 ---
-## Technology Stack
 
-### Programming and Data Processing
+# Technology Stack
+
+## Programming and Data Processing
 
 - Python 3.11+
 - Pandas
 - NumPy
 - Faker
 - SQLAlchemy
+- boto3
 
-### Database
+## Cloud
+
+- Amazon S3
+- AWS CLI
+
+## Database
 
 - PostgreSQL
 - SQL
 - pgAdmin 4
 
-### Data Visualization
+## Data Visualization
 
 - Microsoft Power BI
 - DAX
 
-### Development Tools
+## Development Tools
 
 - Visual Studio Code
 - Git
 - GitHub
-- Python Virtual Environment (`.venv`)
+- Python Virtual Environment
 
-### Documentation and Modeling
+## Documentation and Modeling
 
 - Draw.io
 - HTML Data Profiling Reports
 
-## Dataset
+---
+
+# Dataset
 
 The project uses the Brazilian E-Commerce Public Dataset by Olist as the primary source dataset.
 
@@ -198,7 +234,7 @@ The source data contains information related to:
 - Geolocation
 - Product Categories
 
-### Source Data Volume
+## Source Data Volume
 
 | Dataset | Records |
 |---|---:|
@@ -211,7 +247,64 @@ The source data contains information related to:
 | Reviews | 100,000 |
 | Geolocation | 1,000,163 |
 
-The raw data was processed through a Python-based ETL pipeline before being loaded into PostgreSQL.
+---
+
+# Amazon S3 Integration
+
+RetailSphere uses Amazon S3 as the cloud-based raw data storage layer.
+
+The raw Olist datasets are stored as CSV objects in an Amazon S3 bucket and retrieved by the Python ETL pipeline using boto3.
+
+## S3 Configuration
+
+    Service: Amazon S3
+    Integration Library: boto3
+    Storage Type: Object Storage
+    Data Format: CSV
+
+The S3 bucket used during development is:
+
+    retailsphere-kumud-cloud
+
+AWS credentials are managed through the local AWS CLI configuration and are not stored in the repository.
+
+## Cloud Data Flow
+
+    Amazon S3
+        │
+        │ boto3
+        ▼
+    Python Extraction Layer
+        │
+        ▼
+    Transformation
+        │
+        ▼
+    Data Validation
+        │
+        ▼
+    PostgreSQL
+        │
+        ▼
+    Power BI
+
+## S3 Utility
+
+The `etl/s3_utils.py` module provides a reusable function for reading CSV objects directly from Amazon S3 into Pandas DataFrames.
+
+    def read_csv_from_s3(file_key):
+        ...
+
+This allows the ETL pipeline to consume cloud-hosted data while keeping the transformation, validation, and loading stages modular.
+
+## S3 Integration Benefits
+
+- Centralized raw-data storage
+- Separation of storage and processing
+- Cloud-based data ingestion
+- Reusable S3 extraction utility
+- Integration with the Python ETL pipeline
+- Foundation for future cloud automation
 
 ---
 
@@ -221,38 +314,35 @@ RetailSphere implements a Python-based ETL pipeline to extract, transform, valid
 
 The complete pipeline is orchestrated through:
 
-```text
-etl/main.py
-```
+    etl/main.py
 
-### ETL Workflow
+## ETL Workflow
 
-```text
-Extract
-   ↓
-Transform
-   ↓
-Generate Synthetic Data
-   ↓
-Validate
-   ↓
-Load
-```
+    Amazon S3
+       ↓
+    Extract
+       ↓
+    Transform
+       ↓
+    Generate Synthetic Data
+       ↓
+    Validate
+       ↓
+    Load
+       ↓
+    PostgreSQL
 
-### ETL Execution
+## ETL Execution
 
 From the project root:
 
-```powershell
-cd etl
-python main.py
-```
+    python -m etl.main
 
-The pipeline performs the following steps:
+The pipeline performs the following steps.
 
-### 1. Extract
+## 1. Extract
 
-The extraction layer loads raw CSV datasets into Pandas DataFrames.
+The extraction layer retrieves raw CSV datasets from Amazon S3 using boto3 and loads them into Pandas DataFrames.
 
 Example datasets include:
 
@@ -266,7 +356,9 @@ Example datasets include:
 - Geolocation
 - Category Translation
 
-### 2. Transform
+The extraction layer also supports local data sources for development and testing.
+
+## 2. Transform
 
 The transformation layer:
 
@@ -279,7 +371,7 @@ The transformation layer:
 - Creates standardized order-item records
 - Adds additional business attributes
 
-### 3. Generate Synthetic Data
+## 3. Generate Synthetic Data
 
 Additional operational datasets are generated to simulate a more complete e-commerce platform.
 
@@ -292,7 +384,7 @@ These include:
 - Shipments
 - Returns
 
-### 4. Validate
+## 4. Validate
 
 The validation layer checks:
 
@@ -301,8 +393,9 @@ The validation layer checks:
 - Null values
 - Duplicate records
 - Data consistency
+- Referential integrity requirements
 
-### 5. Load
+## 5. Load
 
 The final transformed datasets are loaded into PostgreSQL in dependency order.
 
@@ -321,114 +414,61 @@ The project contains two major database layers:
 
 ---
 
-## Operational Database (OLTP)
+# Operational Database (OLTP)
 
 The operational layer stores transformed e-commerce data in relational tables.
 
 The main operational tables include:
 
-```text
-customers
-orders
-order_items
-payments
-products
-categories
-suppliers
-warehouses
-employees
-inventory
-shipments
-promotions
-returns
-```
+    customers
+    orders
+    order_items
+    payments
+    products
+    categories
+    suppliers
+    warehouses
+    employees
+    inventory
+    shipments
+    promotions
+    returns
 
 The operational database is designed to store detailed transactional and business data.
 
 ---
 
-## Analytical Data Warehouse
+# Analytical Data Warehouse
 
 The analytical layer uses a dimensional star schema designed for reporting and business intelligence workloads.
 
-The star schema consists of:
+## Dimension Tables
 
-### Dimension Tables
+    dim_customer
+    dim_product
+    dim_supplier
+    dim_warehouse
+    dim_date
 
-```text
-dim_customer
-dim_product
-dim_supplier
-dim_warehouse
-dim_date
-```
+## Fact Table
 
-### Fact Table
+    fact_sales
 
-```text
-fact_sales
-```
+## Star Schema Relationships
 
-### Star Schema Relationships
+    dim_customer  1 ───────── *  fact_sales
+    dim_product   1 ───────── *  fact_sales
+    dim_supplier  1 ───────── *  fact_sales
+    dim_warehouse 1 ───────── *  fact_sales
+    dim_date      1 ───────── *  fact_sales
 
-```text
-dim_customer
-      │
-      │ 1
-      │
-      │ *
-fact_sales
-      │
-      │ *
-      │
-dim_product
-
-
-dim_supplier
-      │
-      │ 1
-      │
-      │ *
-fact_sales
-
-
-dim_warehouse
-      │
-      │ 1
-      │
-      │ *
-fact_sales
-
-
-dim_date
-      │
-      │ 1
-      │
-      │ *
-fact_sales
-```
-
-The analytical relationships are:
-
-```text
-dim_customer  1 ───────── *  fact_sales
-
-dim_product   1 ───────── *  fact_sales
-
-dim_supplier  1 ───────── *  fact_sales
-
-dim_warehouse 1 ───────── *  fact_sales
-
-dim_date      1 ───────── *  fact_sales
-```
+The dimension tables provide descriptive context while `fact_sales` stores the central transactional measures used for analysis.
 
 ---
 
 # Dimension Tables
 
-The dimension tables provide descriptive context for sales analysis.
-
-### `dim_customer`
+## dim_customer
 
 Contains customer-level attributes such as:
 
@@ -439,7 +479,7 @@ Contains customer-level attributes such as:
 - State
 - Country
 
-### `dim_product`
+## dim_product
 
 Contains product-level attributes such as:
 
@@ -449,7 +489,7 @@ Contains product-level attributes such as:
 - Brand
 - Category
 
-### `dim_supplier`
+## dim_supplier
 
 Contains supplier-level attributes such as:
 
@@ -459,7 +499,7 @@ Contains supplier-level attributes such as:
 - Country
 - Rating
 
-### `dim_warehouse`
+## dim_warehouse
 
 Contains warehouse-level attributes such as:
 
@@ -469,7 +509,7 @@ Contains warehouse-level attributes such as:
 - City
 - State
 
-### `dim_date`
+## dim_date
 
 Contains time-based attributes such as:
 
@@ -487,9 +527,7 @@ Contains time-based attributes such as:
 
 The central fact table is:
 
-```text
-fact_sales
-```
+    fact_sales
 
 The fact table contains transactional sales records connected to the dimension tables.
 
@@ -523,17 +561,12 @@ The Power BI data model uses:
 - DAX measures for business KPIs
 - Interactive slicers for dynamic analysis
 
-The star schema follows the relationship structure:
+The recommended relationship configuration is:
 
-```text
-Dimension Tables
-      │
-      ▼
-  fact_sales
-      │
-      ▼
-Power BI Dashboards
-```
+    Cardinality: One-to-Many (1:*)
+    Cross-filter direction: Single
+
+The dimension tables filter the `fact_sales` table.
 
 ---
 
@@ -566,8 +599,6 @@ This dashboard provides an overview of overall business performance.
 - Product Category
 - Brand
 
----
-
 ## Page 2: Customer Analytics
 
 This dashboard focuses on customer purchasing behavior.
@@ -579,10 +610,6 @@ This dashboard focuses on customer purchasing behavior.
 - Average customer revenue
 - Customer purchase patterns
 - Geographic customer distribution
-
-The dashboard helps identify customer purchasing patterns and regional trends.
-
----
 
 ## Page 3: Product & Supplier Analytics
 
@@ -602,8 +629,6 @@ This allows businesses to identify:
 - Strong product categories
 - Key suppliers
 - Areas of product demand
-
----
 
 ## Page 4: Inventory & Logistics
 
@@ -625,57 +650,45 @@ This dashboard focuses on operational and logistics performance.
 - Orders processed by warehouse
 - Product availability
 
-This supports operational decision-making and warehouse planning.
-
 ---
 
 # Key DAX Measures
 
-The Power BI model uses DAX measures to calculate business metrics.
-
 ## Total Orders
 
-```DAX
-Total Orders =
-DISTINCTCOUNT(fact_sales[order_id])
-```
+    Total Orders =
+    DISTINCTCOUNT(fact_sales[order_id])
 
 ## Total Quantity
 
-```DAX
-Total Quantity =
-SUM(fact_sales[quantity])
-```
+    Total Quantity =
+    SUM(fact_sales[quantity])
 
 ## Total Revenue
 
 Because the fact table contains multiple rows for orders with multiple products, order-level totals must be aggregated carefully.
 
-```DAX
-Total Revenue =
-SUMX(
-    SUMMARIZE(
-        fact_sales,
-        fact_sales[order_id],
-        "OrderAmount", MAX(fact_sales[total_amount])
-    ),
-    [OrderAmount]
-)
-```
+    Total Revenue =
+    SUMX(
+        SUMMARIZE(
+            fact_sales,
+            fact_sales[order_id],
+            "OrderAmount", MAX(fact_sales[total_amount])
+        ),
+        [OrderAmount]
+    )
 
 ## Average Order Value
 
-```DAX
-Average Order Value =
-DIVIDE(
-    [Total Revenue],
-    [Total Orders]
-)
-```
+    Average Order Value =
+    DIVIDE(
+        [Total Revenue],
+        [Total Orders]
+    )
 
 ---
 
-# Data Quality and Validation Results
+# Data Quality and Validation
 
 Data quality was treated as an important part of the RetailSphere ETL pipeline.
 
@@ -690,11 +703,9 @@ Before loading data into PostgreSQL, the transformed datasets were validated for
 
 ---
 
-## Order-Item Deduplication
+# Order-Item Deduplication
 
 During data-quality analysis, duplicate order-item transactions were identified.
-
-The original dataset contained:
 
 | Metric | Records |
 |---|---:|
@@ -704,11 +715,9 @@ The original dataset contained:
 
 Duplicate records were identified using the combination of:
 
-```text
-order_id
-product_id
-price
-```
+    order_id
+    product_id
+    price
 
 The cleaned dataset was used for downstream processing and fact-table generation.
 
@@ -716,54 +725,22 @@ This prevented duplicate transactional records from inflating sales analytics.
 
 ---
 
-# Final Data Warehouse Volume
-
-The final PostgreSQL database contains the following major datasets:
-
-| Table | Records |
-|---|---:|
-| Customers | 99,441 |
-| Orders | 99,441 |
-| Order Items | 102,425 |
-| Payments | 103,886 |
-| Products | 32,951 |
-| Suppliers | 3,095 |
-| Warehouses | 5 |
-| Employees | 100 |
-| Inventory | 32,951 |
-| Promotions | 300 |
-| Shipments | 99,441 |
-
-The analytical star schema contains:
-
-| Dimension / Fact Table | Records |
-|---|---:|
-| `dim_customer` | 99,441 |
-| `dim_product` | 32,951 |
-| `dim_supplier` | 3,095 |
-| `dim_warehouse` | 5 |
-| `dim_date` | 616 |
-| `fact_sales` | 102,425 |
-
----
-
-# Project Results
-
-RetailSphere successfully transformed raw e-commerce data into an end-to-end analytical platform.
+# Project Achievements
 
 The project achieved the following:
 
 - Built a complete Python ETL pipeline
+- Integrated Amazon S3 with the ETL pipeline using boto3
+- Implemented a reusable S3 extraction utility
 - Processed over 1 million geolocation records
 - Processed over 99,000 customer records
 - Processed over 99,000 orders
-- Identified and removed 10,225 duplicate order-item records
-- Reduced order-item records from 112,650 to 102,425
+- Identified and removed duplicate order-item records
 - Implemented data-quality validation before database loading
 - Built a PostgreSQL operational database
 - Designed and implemented a dimensional star schema
-- Created five analytical dimension tables
-- Loaded 102,425 cleaned sales transactions into the fact table
+- Created analytical dimension tables
+- Loaded cleaned sales transactions into the fact table
 - Created relationships between fact and dimension tables
 - Connected PostgreSQL to Power BI
 - Built interactive business intelligence dashboards
@@ -782,89 +759,84 @@ The resulting platform supports analysis across:
 
 ---
 
+# Project Structure
+
+    RetailSphere/
+    │
+    ├── data/
+    │   └── raw/
+    │
+    ├── database/
+    │   ├── oltp/
+    │   │   ├── 00_data_cleaning.sql
+    │   │   ├── 00_data_quality.sql
+    │   │   ├── 02_create_tables.sql
+    │   │   └── 04_indexes.sql
+    │   │
+    │   └── queries/
+    │       ├── 01_basic_queries.sql
+    │       ├── 02_joins.sql
+    │       ├── 03_aggregations.sql
+    │       ├── 04_window_functions.sql
+    │       ├── 05_ctes.sql
+    │       ├── 06_subqueries.sql
+    │       ├── 07_business_kpis.sql
+    │       ├── 08_views.sql
+    │       ├── 09_procedures.sql
+    │       └── 10_triggers.sql
+    │
+    ├── docs/
+    │   ├── data_profile_report.html
+    │   └── RetailSphere_ERD.drawio
+    │
+    ├── etl/
+    │   ├── __init__.py
+    │   ├── config.py
+    │   ├── extract.py
+    │   ├── load.py
+    │   ├── main.py
+    │   ├── s3_utils.py
+    │   ├── synthetic.py
+    │   ├── test_connection.py
+    │   ├── transform.py
+    │   ├── utils.py
+    │   └── validate.py
+    │
+    ├── powerbi/
+    │   └── RetailSphere_Dashboard.pbix
+    │
+    ├── warehouse/
+    │   ├── load_dimensions.py
+    │   ├── load_fact_sales.py
+    │   └── warehouse_schema.sql
+    │
+    ├── .gitignore
+    ├── LICENSE
+    ├── README.md
+    └── requirements.txt
+
 ---
 
-## Project Structure
-
-```text
-RetailSphere/
-│
-├── data/
-│   ├── olist_customers_dataset.csv
-│   ├── olist_geolocation_dataset.csv
-│   ├── olist_order_items_dataset.csv
-│   ├── olist_order_payments_dataset.csv
-│   ├── olist_order_reviews_dataset.csv
-│   ├── olist_orders_dataset.csv
-│   ├── olist_products_dataset.csv
-│   ├── olist_sellers_dataset.csv
-│   └── product_category_name_translation.csv
-│
-├── database/
-│   ├── oltp/
-│   │   ├── 00_data_cleaning.sql
-│   │   ├── 00_data_quality.sql
-│   │   ├── 02_create_tables.sql
-│   │   └── 04_indexes.sql
-│   │
-│   └── queries/
-│       ├── 01_basic_queries.sql
-│       ├── 02_joins.sql
-│       ├── 03_aggregations.sql
-│       ├── 04_window_functions.sql
-│       ├── 05_ctes.sql
-│       ├── 06_subqueries.sql
-│       ├── 07_business_kpis.sql
-│       ├── 08_views.sql
-│       ├── 09_procedures.sql
-│       └── 10_triggers.sql
-│
-├── docs/
-│   ├── data_profile_report.html
-│   ├── RetailSphere_ERD.drawio
-│   └── RetailSphere_ERD.drawio.bkp
-│
-├── etl/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── extract.py
-│   ├── load.py
-│   ├── main.py
-│   ├── synthetic.py
-│   ├── test_connection.py
-│   ├── transform.py
-│   ├── utils.py
-│   └── validate.py
-│
-├── powerbi/
-│   └── RetailSphere_Dashboard.pbix
-│
-├── warehouse/
-│   ├── load_dimensions.py
-│   ├── load_fact_sales.py
-│   └── warehouse_schema.sql
-│
-├── .gitignore
-├── LICENSE
-├── README.md
-└── requirements.txt
-
-### ETL Modules
+# ETL Modules
 
 | File | Responsibility |
 |---|---|
-| `extract.py` | Loads raw CSV datasets |
+| `extract.py` | Extracts raw datasets from S3 or local sources |
+| `s3_utils.py` | Reads CSV objects from Amazon S3 using boto3 |
 | `transform.py` | Cleans and transforms source data |
 | `synthetic.py` | Generates additional operational data |
 | `validate.py` | Performs data-quality checks |
 | `load.py` | Loads data into PostgreSQL |
 | `main.py` | Orchestrates the complete ETL pipeline |
 
-### Warehouse Modules
+---
+
+# Warehouse Modules
 
 | File | Responsibility |
 |---|---|
 | `warehouse_schema.sql` | Creates the analytical star schema |
+| `load_dimensions.py` | Builds and loads dimension tables |
 | `load_fact_sales.py` | Builds and loads the sales fact table |
 
 ---
@@ -880,193 +852,80 @@ Before running RetailSphere, install:
 - pgAdmin 4
 - Power BI Desktop
 - Git
-
----
+- AWS CLI
+- An AWS account with appropriate S3 access
 
 ## 1. Clone the Repository
 
-```bash
-git clone <your-github-repository-url>
-cd RetailSphere
-```
-
-Replace:
-
-```text
-<your-github-repository-url>
-```
-
-with your actual GitHub repository URL.
-
----
+    git clone <your-github-repository-url>
+    cd RetailSphere
 
 ## 2. Create a Virtual Environment
 
-```bash
-python -m venv .venv
-```
-
----
+    python -m venv .venv
 
 ## 3. Activate the Virtual Environment
 
 ### Windows PowerShell
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+    .venv\Scripts\Activate.ps1
 
-If PowerShell blocks script execution, run:
+If PowerShell blocks script execution:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-```
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 
-Then activate the environment again:
+Then activate the environment:
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
----
+    .venv\Scripts\Activate.ps1
 
 ## 4. Install Dependencies
 
-```bash
-pip install -r requirements.txt
-```
+    pip install -r requirements.txt
 
----
+## 5. Configure AWS CLI
 
-## 5. Configure PostgreSQL
+Configure AWS credentials locally:
+
+    aws configure
+
+Verify the AWS CLI installation:
+
+    aws --version
+
+AWS credentials should never be committed to GitHub. The project does not store access keys or secret keys in source code.
+
+## 6. Configure Amazon S3
+
+Create or use an S3 bucket and upload the raw CSV datasets.
+
+Example bucket:
+
+    retailsphere-kumud-cloud
+
+The ETL extraction layer retrieves the files using boto3.
+
+## 7. Configure PostgreSQL
 
 Create a PostgreSQL database named:
 
-```text
-retailsphere
-```
+    retailsphere
 
-Example connection configuration:
+Example local configuration:
 
-```text
-Host: localhost
-Port: 5434
-Database: retailsphere
-Username: postgres
-```
+    Host: localhost
+    Port: 5434
+    Database: retailsphere
+    Username: postgres
 
-> The PostgreSQL port may vary depending on your local installation. Use the port configured in your PostgreSQL installation.
+The PostgreSQL port may vary depending on the local installation.
 
----
+## 8. Run the ETL Pipeline
 
-# Running the ETL Pipeline
+From the project root:
 
-Navigate to the ETL directory:
+    python -m etl.main
 
-```powershell
-cd etl
-```
-
-Run:
-
-```powershell
-python main.py
-```
-
-The pipeline performs:
-
-```text
-Extract
-   ↓
-Transform
-   ↓
-Synthetic Data Generation
-   ↓
-Validation
-   ↓
-Load into PostgreSQL
-```
-
-After successful execution, the operational tables are populated.
-
----
-
-# Building the Analytical Warehouse
-
-After the ETL pipeline has successfully loaded the operational database:
-
-## 1. Create the Star Schema
-
-Open:
-
-```text
-warehouse/warehouse_schema.sql
-```
-
-Execute the SQL script in pgAdmin against the `retailsphere` database.
-
-This creates:
-
-```text
-dim_customer
-dim_product
-dim_supplier
-dim_warehouse
-dim_date
-fact_sales
-```
-
----
-
-## 2. Load Dimension Tables
-
-Populate the dimension tables using SQL statements based on the operational tables.
-
-The expected dimension-table volumes are:
-
-| Dimension | Expected Records |
-|---|---:|
-| `dim_customer` | 99,441 |
-| `dim_product` | 32,951 |
-| `dim_supplier` | 3,095 |
-| `dim_warehouse` | 5 |
-| `dim_date` | Approximately 616 |
-
-Verify the dimension counts in pgAdmin before loading the fact table.
-
----
-
-## 3. Load the Fact Table
-
-Navigate to the warehouse directory:
-
-```powershell
-cd warehouse
-```
-
-Run:
-
-```powershell
-python load_fact_sales.py
-```
-
-The script:
-
-1. Joins operational transaction tables
-2. Resolves dimension keys
-3. Matches order dates with the date dimension
-4. Connects products with suppliers
-5. Connects orders with customers
-6. Connects shipments with warehouses
-7. Creates the analytical sales dataset
-8. Loads the result into `fact_sales`
-
-Expected result:
-
-```text
-Rows Loaded: 102,425
-Fact Table Loaded Successfully!
-```
+The pipeline extracts the data, performs transformations, validates the datasets, and loads the results into PostgreSQL.
 
 ---
 
@@ -1074,24 +933,20 @@ Fact Table Loaded Successfully!
 
 Open Power BI Desktop and connect to PostgreSQL.
 
-Use:
+Example configuration:
 
-```text
-Server: localhost
-Port: 5434
-Database: retailsphere
-```
+    Server: localhost
+    Port: 5434
+    Database: retailsphere
 
-Load the following tables:
+Load the following analytical tables:
 
-```text
-fact_sales
-dim_customer
-dim_product
-dim_supplier
-dim_warehouse
-dim_date
-```
+    fact_sales
+    dim_customer
+    dim_product
+    dim_supplier
+    dim_warehouse
+    dim_date
 
 ---
 
@@ -1099,67 +954,55 @@ dim_date
 
 The following relationships should exist:
 
-```text
-dim_customer[customer_key]
-        1
-        │
-        │
-        *
-fact_sales[customer_key]
-```
+    dim_customer[customer_key]
+            1
+            │
+            │
+            *
+    fact_sales[customer_key]
 
-```text
-dim_product[product_key]
-        1
-        │
-        │
-        *
-fact_sales[product_key]
-```
+    dim_product[product_key]
+            1
+            │
+            │
+            *
+    fact_sales[product_key]
 
-```text
-dim_supplier[supplier_key]
-        1
-        │
-        │
-        *
-fact_sales[supplier_key]
-```
+    dim_supplier[supplier_key]
+            1
+            │
+            │
+            *
+    fact_sales[supplier_key]
 
-```text
-dim_warehouse[warehouse_key]
-        1
-        │
-        │
-        *
-fact_sales[warehouse_key]
-```
+    dim_warehouse[warehouse_key]
+            1
+            │
+            │
+            *
+    fact_sales[warehouse_key]
 
-```text
-dim_date[date_key]
-        1
-        │
-        │
-        *
-fact_sales[date_key]
-```
+    dim_date[date_key]
+            1
+            │
+            │
+            *
+    fact_sales[date_key]
 
-The recommended relationship configuration is:
+Recommended configuration:
 
-```text
-Cardinality: One-to-Many (1:*)
-Cross-filter direction: Single
-```
+    Cardinality: One-to-Many (1:*)
+    Cross-filter direction: Single
 
-The dimension tables should filter the `fact_sales` table.
+The dimension tables filter the fact_sales table.
 
 ---
 
 # Data Validation Checklist
 
-After loading the data warehouse, verify the following:
+After loading the data warehouse, verify the following.
 
-### Operational Layer
+## Operational Layer
 
 - Customers are loaded
 - Orders are loaded
@@ -1171,16 +1014,16 @@ After loading the data warehouse, verify the following:
 - Inventory is loaded
 - Shipments are loaded
 
-### Analytical Layer
+## Analytical Layer
 
-- `dim_customer` contains approximately 99,441 records
-- `dim_product` contains approximately 32,951 records
-- `dim_supplier` contains approximately 3,095 records
-- `dim_warehouse` contains 5 records
-- `dim_date` contains approximately 616 records
-- `fact_sales` contains 102,425 records
+- dim_customer contains the expected customer records
+- dim_product contains the expected product records
+- dim_supplier contains the expected supplier records
+- dim_warehouse contains warehouse records
+- dim_date contains the required date range
+- fact_sales contains the cleaned sales transactions
 
-### Power BI
+## Power BI
 
 Verify that:
 
@@ -1217,25 +1060,27 @@ Potential future improvements include:
 
 RetailSphere demonstrates the complete lifecycle of an e-commerce data engineering and analytics project.
 
-The platform combines:
+The platform combines cloud-based raw-data storage with a Python ETL pipeline, relational database design, dimensional modeling, and business intelligence.
 
-```text
-Raw Data
-   ↓
-Python ETL
-   ↓
-Data Validation
-   ↓
-PostgreSQL OLTP Database
-   ↓
-Dimensional Star Schema
-   ↓
-Fact Table
-   ↓
-Power BI
-   ↓
-Business Intelligence
-```
+    Olist Raw Data
+          ↓
+      Amazon S3
+          ↓
+    Python + boto3
+          ↓
+      ETL Pipeline
+          ↓
+    Data Validation
+          ↓
+    PostgreSQL OLTP Database
+          ↓
+    Dimensional Star Schema
+          ↓
+       Fact Table
+          ↓
+        Power BI
+          ↓
+    Business Intelligence
 
 The project demonstrates practical skills in:
 
@@ -1243,6 +1088,8 @@ The project demonstrates practical skills in:
 - ETL Development
 - Python
 - Pandas
+- boto3
+- Amazon S3
 - SQL
 - PostgreSQL
 - Data Warehousing
@@ -1253,23 +1100,32 @@ The project demonstrates practical skills in:
 - Power BI
 - Business Intelligence
 
-RetailSphere provides a complete example of transforming raw transactional data into a structured analytical platform capable of supporting business reporting and decision-making.
+RetailSphere provides a practical example of transforming raw transactional data into a structured analytical platform capable of supporting business reporting and decision-making.
 
-                 RetailSphere
-                      │
-          ┌───────────┴───────────┐
-          │                       │
-     GitHub Repository        Amazon S3
-          │                    raw/
-          │                       │
-          ▼                       ▼
-     Python ETL  ─────────► Cloud Storage
-          │
-          ▼
-   PostgreSQL Data Warehouse
-          │
-          ▼
-      Power BI
-          │
-          ▼
-     BI Dashboards
+---
+
+# Key Takeaway
+
+RetailSphere demonstrates an end-to-end data engineering workflow:
+
+    RetailSphere
+         │
+         ├── GitHub Repository
+         │
+         ├── Amazon S3
+         │      └── Raw Data Layer
+         │
+         ├── Python ETL
+         │      ├── Extract
+         │      ├── Transform
+         │      ├── Validate
+         │      └── Load
+         │
+         ├── PostgreSQL
+         │      ├── OLTP Database
+         │      └── Analytical Warehouse
+         │
+         └── Power BI
+                └── BI Dashboards
+
+RetailSphere = Cloud-integrated data ingestion + ETL + PostgreSQL + Data Warehouse + Power BI

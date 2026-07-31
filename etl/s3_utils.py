@@ -2,7 +2,19 @@ import boto3
 import pandas as pd
 from io import BytesIO
 
-BUCKET_NAME = "retailsphere-kumud-cloud"
+# BUCKET_NAME = "retailsphere-kumud-cloud"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+BUCKET_NAME = os.getenv("S3_BUCKET_NAME")
+
+if not BUCKET_NAME:
+    raise ValueError(
+        "S3_BUCKET_NAME is not configured. "
+        "Add it to the .env file."
+    )
 
 s3 = boto3.client("s3")
 
